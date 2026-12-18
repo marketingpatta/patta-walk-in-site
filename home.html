@@ -10,6 +10,7 @@
      A card is shown only if the signed-in profile may open that system:
        Walk-in Tracker  -> admin, or at least one Tracker tab ticked
        Event Mode       -> admin, or profile whose "tabs" list includes "event"
+       ทะเบียนป้ายโฆษณา -> admin, or profile whose "tabs" list includes "signs" (opens a claude.ai artifact; card hidden only)
        PATTA ลูกบ้าน     -> admin, or profile whose "tabs" list includes "residents"
        PATTA แนะนำเพื่อน -> admin, or profile whose "tabs" list includes "referral"
        PATTA นิติบุคคล   -> admin, or profile whose "tabs" list includes "juristic" (all projects; juristic staff accounts
@@ -29,7 +30,7 @@
     --text-primary:#101012; --text-secondary:#54544d; --text-muted:#8b897f;
     --accent:#2a78d6; --accent-ink:#184f95; --accent-wash:rgba(42,120,214,0.10);
     --critical:#d03b3b; --critical-wash:rgba(208,59,59,0.10);
-    --c1:#2a78d6; --c2:#1baf7a; --c3:#eb6834; --c4:#7a5af0; --c5:#d6457a;
+    --c1:#2a78d6; --c2:#1baf7a; --c3:#eb6834; --c4:#7a5af0; --c5:#d6457a; --c6:#b7791f;
     --shadow:0 1px 2px rgba(11,11,11,0.04),0 4px 14px rgba(11,11,11,0.05);
   }
   @media (prefers-color-scheme: dark){
@@ -180,6 +181,7 @@
             <th><span class="dot" style="background:var(--c4)"></span>PATTA นิติบุคคล<br><span class="badge b-good">ล็อกจริง</span></th>
             <th><span class="dot" style="background:var(--c5)"></span>PATTA แนะนำเพื่อน<br><span class="badge b-good">ล็อกจริง</span></th>
             <th><span class="dot" style="background:var(--c3)"></span>Event Mode<br><span class="badge b-warn">ซ่อนการ์ด</span></th>
+            <th><span class="dot" style="background:var(--c6)"></span>ทะเบียนป้าย<br><span class="badge b-warn">ซ่อนการ์ด</span></th>
           </tr></thead>
           <tbody id="permRows"></tbody>
         </table>
@@ -210,7 +212,8 @@ var ICONS = {
   residents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>',
   juristic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5V6h6V3.5"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg>',
   referral:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M14 15.2c.8-.5 1.6-.7 2.5-.7 2 0 3.6 1.2 4.2 3.5"/></svg>',
-  event:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 2 2 3.5-4"/></svg>'
+  event:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 2 2 3.5-4"/></svg>',
+  signs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="9" rx="1.5"/><path d="M8 13v7M16 13v7M6 20h4M14 20h4"/><path d="M7 8.5h10"/></svg>'
 };
 function isAdmin(p){ return !!(p && p.isAdmin); }
 function hasTab(p, k){ return Array.isArray(p && p.tabs) && p.tabs.indexOf(k) >= 0; }
@@ -232,7 +235,10 @@ var CARDS = [
     tag:'การตลาด / ทีมขาย', allow:function(p){ return isAdmin(p) || hasTab(p,'referral'); } },
   { key:'event', color:'var(--c3)', href:'event.html', title:'PATTA Event Mode',
     desc:'เช็คอินหน้างานอีเวนต์ รายชื่อลงทะเบียนล่วงหน้า Walk-in หน้างาน และบันทึกลูกค้า',
-    tag:'งาน 20–21 พ.ย. 2569', allow:function(p){ return isAdmin(p) || hasTab(p,'event'); } }
+    tag:'งาน 20–21 พ.ย. 2569', allow:function(p){ return isAdmin(p) || hasTab(p,'event'); } },
+  { key:'signs', color:'var(--c6)', href:'https://claude.ai/artifact/E6fQaSf7jQ7HQ68vSXtw1p', title:'ทะเบียนป้ายโฆษณา PATTA',
+    desc:'ทะเบียนป้าย วันหมดสัญญาเช่า ภาษีป้าย ป้ายกองโจร และเอกสารยื่นเทศบาล (เปิดบน claude.ai ต้องได้รับสิทธิ์ดูจากผู้ดูแลหน้านั้น)',
+    tag:'การตลาด / บัญชี', allow:function(p){ return isAdmin(p) || hasTab(p,'signs'); } }
 ];
 
 function $(id){ return document.getElementById(id); }
@@ -270,7 +276,8 @@ var P_SYS = [
   {k:'residents', name:'PATTA ลูกบ้าน',    c:'var(--c2)', desc:'ลูกบ้านที่รับโอนแล้ว งานหลังการขาย'},
   {k:'juristic',  name:'PATTA นิติบุคคล',  c:'var(--c4)', desc:'ฟอร์มบันทึกข้อมูลลูกบ้าน ทุกโครงการ'},
   {k:'referral',  name:'PATTA แนะนำเพื่อน', c:'var(--c5)', desc:'บันทึกการแนะนำเพื่อนและรางวัล'},
-  {k:'event',     name:'PATTA Event Mode', c:'var(--c3)', desc:'เช็คอินหน้างานอีเวนต์'}
+  {k:'event',     name:'PATTA Event Mode', c:'var(--c3)', desc:'เช็คอินหน้างานอีเวนต์'},
+  {k:'signs',     name:'ทะเบียนป้ายโฆษณา', c:'var(--c6)', desc:'ทะเบียนป้าย สัญญาเช่า ภาษีป้าย'}
 ];
 var P_TABS = [['overview','ภาพรวม'],['trends','เทรน & แนวโน้มลูกค้า'],['followup','สถานะการติดตามลูกค้า'],['mktreport','Marketing Report'],['salesstatus','สถานะการขาย'],['projectprofile','โปรไฟล์โครงการ'],['salesperf','Sales Performance'],['customerdata','ข้อมูลลูกค้าเพิ่มเติม']];
 var P_TRACKER_KEYS = P_TABS.map(function(t){ return t[0]; });
